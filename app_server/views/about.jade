@@ -1,0 +1,33 @@
+extends layout
+
+block content
+  h1= title
+  p.lead SmartDine is a simple campus dining demo app built with Express, Jade, and MongoDB.
+
+  h3 Features
+  ul
+    li Browse a menu of items with images and categories
+    li Select quantities and place an order
+    li Track order status in real time
+    li Kitchen dashboard to view active orders
+    li Admin summary of orders and revenue
+
+  h3 How it works
+  p
+    | Data is stored in MongoDB using Mongoose models for Menu Items and Orders.
+    | The UI is server-rendered using Jade templates. Seed data is provided for a
+    | quick start using the command:
+  pre mb-3
+    code npm run seed
+
+  h3 Technology
+  ul
+    li Node.js, Express
+    li Jade templates
+    li Mongoose / MongoDB
+    li Bootstrap styling
+
+  p.mt-4
+    a.btn.btn-primary(href='/') Go to Home
+
+

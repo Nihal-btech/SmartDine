@@ -1,0 +1,29 @@
+extends layout
+
+block content
+  h1= title
+  if menuItems && menuItems.length
+    form(method='post', action='/order')
+      .mb-3
+        label.form-label(for='customerName') Your Name
+        input#customerName.form-control(type='text', name='customerName', required=true, placeholder='Enter your name')
+      .row
+        each item in menuItems
+          .col-md-4.mb-3.d-flex
+            .card.menu-card.w-100
+              - var imgSrc = item.imageUrl && item.imageUrl.length ? item.imageUrl : '/images/placeholder.png'
+              img.card-img-top(src=imgSrc, alt=item.name, onerror="this.onerror=null;this.src='/images/placeholder.png';")
+              .card-body
+                h5.card-title= item.name
+                p.card-text= item.description
+                span.badge.bg-secondary= item.category
+                p.mt-2
+                  strong $#{(item.priceCents/100).toFixed(2)}
+                .mt-auto
+                  label.form-label Quantity
+                  input.form-control(type='number', name=`quantities[${item._id}]`, min='0', value='0')
+      button.btn.btn-primary(type='submit') Place Order
+  else
+    p.text-muted No menu items available.
+
+

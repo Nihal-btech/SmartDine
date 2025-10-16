@@ -1,0 +1,11 @@
+extends layout
+
+block content
+  h1 Track Your Order
+  form(method='get', action='/order/' )
+    .mb-3
+      label.form-label(for='orderId') Enter Order ID
+      input#orderId.form-control(type='text', name='orderId', placeholder='Paste your order ID here', required)
+      small.form-text.text-muted The Order ID is on your confirmation page.
+    // Because the order status route is /order/:orderId, use JS to redirect
+    button.btn.btn-primary(type='button', onclick="var id=document.getElementById('orderId').value.trim(); if(id){ window.location='/order/'+id; }") Track

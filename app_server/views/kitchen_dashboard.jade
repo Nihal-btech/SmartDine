@@ -1,0 +1,31 @@
+extends layout
+
+block content
+  h1= title
+  if orders && orders.length
+    table.table.table-striped
+      thead
+        tr
+          th Order ID
+          th Customer
+          th Status
+          th Items
+          th Placed At
+      tbody
+        each o in orders
+          tr
+            td= o._id
+            td= o.customerName
+            td= o.status
+            td
+              if o.items && o.items.length
+                ul.mb-0
+                  each it in o.items
+                    li #{it.quantity} x #{it.nameSnapshot}
+              else
+                span.text-muted None
+            td= new Date(o.createdAt).toLocaleString()
+  else
+    p.text-muted No active orders.
+
+

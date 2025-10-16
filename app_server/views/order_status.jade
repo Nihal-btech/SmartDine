@@ -1,0 +1,38 @@
+extends layout
+
+block content
+  h1= title
+  if order
+    p
+      strong Order ID:
+      |  #{order._id}
+    p
+      strong Customer:
+      |  #{order.customerName}
+    p
+      strong Status:
+      |  #{order.status}
+    if order.items && order.items.length
+      table.table.mt-3
+        thead
+          tr
+            th Item
+            th Qty
+            th Price
+            th Subtotal
+        tbody
+          - var total = 0;
+          each it in order.items
+            - var sub = it.priceCentsSnapshot * it.quantity; total += sub;
+            tr
+              td= it.nameSnapshot
+              td= it.quantity
+              td $#{(it.priceCentsSnapshot/100).toFixed(2)}
+              td $#{(sub/100).toFixed(2)}
+      h4.mt-3 Total: $#{(order.totalCents/100).toFixed(2)}
+    else
+      p.text-muted No items.
+  else
+    p.text-danger Order not found.
+
+
