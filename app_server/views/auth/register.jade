@@ -1,0 +1,76 @@
+extends ../layout
+
+block content
+  .row.justify-content-center
+    .col-md-8.col-lg-6
+      .card.shadow
+        .card-body
+          h2.card-title.text-center.mb-4 Join SmartDine
+          p.text-center.text-muted Choose your role and create your account
+          
+          form(action='/auth/register', method='POST')
+            .row
+              .col-md-6
+                .mb-3
+                  label.form-label(for='firstName') First Name
+                  input#firstName.form-control(type='text', name='firstName', required, placeholder='Enter your first name')
+              .col-md-6
+                .mb-3
+                  label.form-label(for='lastName') Last Name
+                  input#lastName.form-control(type='text', name='lastName', required, placeholder='Enter your last name')
+            
+            .mb-3
+              label.form-label(for='email') Email Address
+              input#email.form-control(type='email', name='email', required, placeholder='Enter your email')
+            
+            .mb-3
+              label.form-label(for='role') Account Type
+              select#role.form-select(name='role', required, onchange='toggleIdField()')
+                option(value='') Select your role
+                option(value='student') Student
+                option(value='staff') Staff
+            
+            .mb-3
+              label.form-label(for='studentId') Student ID
+              input#studentId.form-control(type='text', name='studentId', placeholder='Enter your student ID', style='display: none;')
+            
+            .mb-3
+              label.form-label(for='staffId') Staff ID
+              input#staffId.form-control(type='text', name='staffId', placeholder='Enter your staff ID', style='display: none;')
+            
+            .mb-3
+              label.form-label(for='password') Password
+              input#password.form-control(type='password', name='password', required, placeholder='Enter your password', minlength='6')
+            
+            .mb-3
+              label.form-label(for='confirmPassword') Confirm Password
+              input#confirmPassword.form-control(type='password', name='confirmPassword', required, placeholder='Confirm your password')
+            
+            .d-grid
+              button.btn.btn-success.btn-lg(type='submit') Create Account
+            
+            .text-center.mt-3
+              p.mb-0 Already have an account? 
+                a(href='/auth/login') Login here
+
+  script.
+    function toggleIdField() {
+      const role = document.getElementById('role').value;
+      const studentIdField = document.getElementById('studentId');
+      const staffIdField = document.getElementById('staffId');
+      
+      // Hide both fields first
+      studentIdField.style.display = 'none';
+      staffIdField.style.display = 'none';
+      studentIdField.required = false;
+      staffIdField.required = false;
+      
+      // Show relevant field based on role
+      if (role === 'student') {
+        studentIdField.style.display = 'block';
+        studentIdField.required = true;
+      } else if (role === 'staff') {
+        staffIdField.style.display = 'block';
+        staffIdField.required = true;
+      }
+    }

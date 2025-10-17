@@ -7,14 +7,38 @@ const ctrlKitchen = require('../controllers/kitchen');
 const ctrlAdmin = require('../controllers/admin');
 const ctrlOthers = require('../controllers/others');
 
-router.get('/', ctrlOrders.homepage);
-router.get('/track', ctrlOrders.trackPage);
+// Import authentication middleware
+const { requireAuth, requireStaff, requireStudent } = require('../middleware/auth');
+const ctrlMenu = require('../controllers/menu');
 
-router.get('/order/:orderId', ctrlOrders.orderStatus);
-router.post('/order', ctrlOrders.createOrder);
-router.get('/kitchen/dashboard', ctrlKitchen.dashboard);
-router.get('/admin', ctrlAdmin.analytics);
+// Public routes
 router.get('/about', ctrlOthers.about);
+
+// Root: send staff to kitchen, students to homepage
+router.get('/', requireAuth, (req, res, next) => {
+  if (req.user && req.user.role === 'staff') {
+    return res.redirect('/kitchen/dashboard');
+  }
+  return ctrlOrders.homepage(req, res, next);
+});
+router.get('/track', requireStudent, ctrlOrders.trackPage);
+router.get('/order/:orderId', requireStudent, ctrlOrders.orderStatus);
+router.post('/order', requireStudent, ctrlOrders.createOrder);
+
+// Staff-only routes
+router.get('/kitchen/dashboard', requireStaff, ctrlKitchen.dashboard);
+router.get('/admin', requireStaff, ctrlAdmin.analytics);
+
+// Staff menu management
+router.get('/staff/menu', requireStaff, ctrlMenu.managePage);
+router.post('/staff/menu', requireStaff, ctrlMenu.createItem);
+router.post('/staff/menu/:id/update', requireStaff, ctrlMenu.updateItem);
+router.post('/staff/menu/:id/delete', requireStaff, ctrlMenu.deleteItem);
+router.post('/staff/menu/:id/toggle', requireStaff, ctrlMenu.toggleAvailability);
+
+// Kitchen order status updates
+router.post('/kitchen/order/:id/status', requireStaff, ctrlKitchen.updateStatus);
+router.post('/kitchen/order/:id/delete', requireStaff, ctrlKitchen.deleteCompleted);
 
 
 

@@ -4,8 +4,11 @@ block content
   h1= title
   if order
     p
-      strong Order ID:
-      |  #{order._id}
+      strong Tracking Code:
+      |  #{order.trackingCode}
+    p
+      small.text-muted
+        | (Internal ID: #{order._id})
     p
       strong Customer:
       |  #{order.customerName}

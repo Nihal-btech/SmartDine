@@ -4,10 +4,15 @@ var path = require('path');
 var cookieParser = require('cookie-parser');
 var logger = require('morgan');
 var cors = require('cors');
+var session = require('express-session');
+var passport = require('passport');
+var flash = require('connect-flash');
 require('./app_server/models/db');
+require('./app_server/config/passport');
 
 var indexRouter = require('./app_server/routes/index');
 var usersRouter = require('./app_server/routes/users');
+var authRouter = require('./app_server/routes/auth');
 
 var app = express();
 
@@ -22,6 +27,37 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 app.use(express.static(path.join(__dirname, 'public')));
+
+// Session configuration
+app.use(session({
+  secret: process.env.SESSION_SECRET || 'smartdine-secret-key-change-in-production',
+  resave: false,
+  saveUninitialized: false,
+  cookie: {
+    secure: false, // Set to true in production with HTTPS
+    maxAge: 24 * 60 * 60 * 1000 // 24 hours
+  }
+}));
+
+// Flash messages
+app.use(flash());
+// Ensure flash arrays are always defined for views (including error pages)
+app.use(function(req, res, next) {
+  res.locals.error = req.flash('error');
+  res.locals.success = req.flash('success');
+  next();
+});
+
+// Passport middleware
+app.use(passport.initialize());
+app.use(passport.session());
+
+// Make user available in all views
+const { passUserToView } = require('./app_server/middleware/auth');
+app.use(passUserToView);
+
+// Authentication routes
+app.use('/auth', authRouter);
 
 // existing mounts
 app.use('/', indexRouter);

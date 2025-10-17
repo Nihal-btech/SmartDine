@@ -2,7 +2,7 @@ extends layout
 
 block content
   h1= title
-  p.lead SmartDine is a simple campus dining demo app built with Express, Jade, and MongoDB.
+  p.lead SmartDine is a campus dining app which solves the problem of many students
 
   h3 Features
   ul
@@ -15,10 +15,8 @@ block content
   h3 How it works
   p
     | Data is stored in MongoDB using Mongoose models for Menu Items and Orders.
-    | The UI is server-rendered using Jade templates. Seed data is provided for a
-    | quick start using the command:
-  pre mb-3
-    code npm run seed
+    | The UI is server-rendered using Jade templates. Seed data is provided, for a
+    | quick start use the command: npm run seed
 
   h3 Technology
   ul

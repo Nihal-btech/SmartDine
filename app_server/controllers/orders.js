@@ -12,7 +12,16 @@ const homepage = async (req, res, next) => {
 
 const orderStatus = async (req, res, next) => {
   try {
-    const order = await Order.findById(req.params.orderId).lean();
+    const idOrCode = req.params.orderId;
+    let order = null;
+    // Try by ObjectId first
+    if (idOrCode && idOrCode.match(/^[0-9a-fA-F]{24}$/)) {
+      order = await Order.findById(idOrCode).lean();
+    }
+    // If not found, try by trackingCode (case-insensitive)
+    if (!order) {
+      order = await Order.findOne({ trackingCode: String(idOrCode).toUpperCase() }).lean();
+    }
     if (!order) {
       return res.status(404).render('error', { message: 'Order not found', error: { status: 404 } });
     }
@@ -24,10 +33,8 @@ const orderStatus = async (req, res, next) => {
 
 const createOrder = async (req, res, next) => {
   try {
-    const { customerName, quantities } = req.body;
-    if (!customerName || typeof customerName !== 'string' || !customerName.trim()) {
-      return res.status(400).render('error', { message: 'Customer name is required', error: { status: 400 } });
-    }
+    const { quantities } = req.body;
+    const customerName = req.user.fullName; // Use authenticated user's name
 
     // quantities is expected as an object: { [menuItemId]: quantity }
     if (!quantities || typeof quantities !== 'object') {

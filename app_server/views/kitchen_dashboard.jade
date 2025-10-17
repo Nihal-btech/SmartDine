@@ -11,6 +11,7 @@ block content
           th Status
           th Items
           th Placed At
+          th Actions
       tbody
         each o in orders
           tr
@@ -25,6 +26,22 @@ block content
               else
                 span.text-muted None
             td= new Date(o.createdAt).toLocaleString()
+            td
+              form(method='post', action=`/kitchen/order/${o._id}/status`)
+                .input-group.input-group-sm
+                  select.form-select(name='status')
+                    option(value='placed', selected=o.status==='placed') placed
+                    option(value='preparing', selected=o.status==='preparing') preparing
+                    option(value='ready', selected=o.status==='ready') ready
+                    option(value='completed', selected=o.status==='completed') completed
+                    option(value='cancelled', selected=o.status==='cancelled') cancelled
+                  button.btn.btn-primary(type='submit') Update
+            td
+              if o.status === 'completed'
+                form(method='post', action=`/kitchen/order/${o._id}/delete`)
+                  button.btn.btn-danger.btn-sm(type='submit', onclick='return confirm("Delete completed order?")') Delete
+              else
+                span.text-muted —
   else
     p.text-muted No active orders.
 

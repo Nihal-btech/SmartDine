@@ -3,7 +3,8 @@ html
   head
     meta(charset='utf-8')
     meta(name='viewport', content='width=device-width, initial-scale=1.0')
-    title SmartDine - #{title}
+    - var pageTitle = (typeof title !== 'undefined' && title) ? title : 'Error'
+    title SmartDine - #{pageTitle}
 
     // Stylesheets
     link(rel='stylesheet', href='/stylesheets/bootstrap.min.css')
@@ -18,20 +19,55 @@ html
         button.navbar-toggler(type='button', data-bs-toggle='collapse', data-bs-target='#navbarNav')
           span.navbar-toggler-icon
         #navbarNav.collapse.navbar-collapse
-          ul.navbar-nav.ms-auto
-            li.nav-item
-              a.nav-link(href='/') Home
-            li.nav-item
-              a.nav-link(href='/track') Track Order
-            li.nav-item
-              a.nav-link(href='/kitchen/dashboard') Kitchen
-            li.nav-item
-              a.nav-link(href='/admin') Admin
+          ul.navbar-nav.me-auto
+            if !user || user.role !== 'staff'
+              li.nav-item
+                a.nav-link(href='/') Home
+              li.nav-item
+                a.nav-link(href='/track') Track Order
+            if user && user.role === 'staff'
+              li.nav-item
+                a.nav-link(href='/kitchen/dashboard') Kitchen
+              li.nav-item
+                a.nav-link(href='/admin') Admin
+              li.nav-item
+                a.nav-link(href='/staff/menu') Menu
+            if user
+              li.nav-item
+                a.nav-link(href='/auth/profile') Profile
             li.nav-item
               a.nav-link(href='/about') About
+          ul.navbar-nav
+            if user
+              li.nav-item.dropdown
+                a.nav-link.dropdown-toggle(href='#', role='button', data-bs-toggle='dropdown', aria-expanded='false')
+                  | #{user.fullName}
+                ul.dropdown-menu
+                  li
+                    a.dropdown-item(href='/auth/profile') Profile
+                  li
+                    hr.dropdown-divider
+                  if user.role !== 'staff'
+                    li
+                      a.dropdown-item(href='/auth/logout') Logout
+            else
+              li.nav-item
+                a.nav-link(href='/auth/login') Login
+              li.nav-item
+                a.nav-link(href='/auth/register') Register
 
     // ===== Page Content =====
     main.container.mt-4
+      // Flash Messages
+      if error && error.length > 0
+        .alert.alert-danger.alert-dismissible.fade.show(role='alert')
+          | #{error}
+          button.btn-close(type='button', data-bs-dismiss='alert', aria-label='Close')
+      if success && success.length > 0
+        .alert.alert-success.alert-dismissible.fade.show(role='alert')
+          | #{success}
+          button.btn-close(type='button', data-bs-dismiss='alert', aria-label='Close')
+      
       block content
 
     // ===== Footer =====

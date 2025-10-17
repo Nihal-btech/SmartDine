@@ -1,0 +1,57 @@
+extends ../layout
+
+block content
+  .row.justify-content-center
+    .col-md-8
+      .card.shadow
+        .card-header.bg-primary.text-white
+          h3.mb-0 User Profile
+        .card-body
+          .row
+            .col-md-4.text-center
+              .mb-3
+                .bg-primary.text-white.rounded-circle.d-inline-flex.align-items-center.justify-content-center(style='width: 100px; height: 100px; font-size: 2rem;')
+                  | #{user.fullName.charAt(0).toUpperCase()}
+              h4.mb-1 #{user.fullName}
+              span.badge.bg-secondary #{user.role.charAt(0).toUpperCase() + user.role.slice(1)}
+            
+            .col-md-8
+              .table-responsive
+                table.table.table-borderless
+                  tbody
+                    tr
+                      td.fw-bold Email:
+                      td #{user.email}
+                    tr
+                      td.fw-bold Role:
+                      td 
+                        span.badge.bg-primary #{user.role.charAt(0).toUpperCase() + user.role.slice(1)}
+                    tr
+                      td.fw-bold #{user.role === 'student' ? 'Student ID:' : 'Staff ID:'}
+                      td #{user.getDisplayId()}
+                    tr
+                      td.fw-bold First Name:
+                      td #{user.firstName}
+                    tr
+                      td.fw-bold Last Name:
+                      td #{user.lastName}
+                    tr
+                      td.fw-bold Account Status:
+                      td
+                        if user.isActive
+                          span.badge.bg-success Active
+                        else
+                          span.badge.bg-danger Inactive
+                    tr
+                      td.fw-bold Member Since:
+                      td #{new Date(user.createdAt).toLocaleDateString()}
+          
+          .mt-4.d-flex.gap-2
+            a.btn.btn-outline-primary(href='/') Back to Home
+            if user.role === 'student'
+              a.btn.btn-primary(href='/track') Track Orders
+            else if user.role === 'staff'
+              a.btn.btn-primary(href='/kitchen/dashboard') Kitchen Dashboard
+            // Logout button
+            form(action='/auth/logout', method='POST')
+              button.btn.btn-danger(type='submit') Logout

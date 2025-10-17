@@ -11,4 +11,30 @@ const dashboard = async (req, res, next) => {
   }
 };
 
-module.exports = {dashboard};
+const updateStatus = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const { status } = req.body; // expected: placed | preparing | ready | completed | cancelled
+    const allowed = ['placed', 'preparing', 'ready', 'completed', 'cancelled'];
+    if (!allowed.includes(status)) {
+      return res.status(400).json({ message: 'Invalid status' });
+    }
+    await Order.findByIdAndUpdate(id, { status });
+    // After update, redirect back to dashboard for UX simplicity
+    res.redirect('/kitchen/dashboard');
+  } catch (err) {
+    next(err);
+  }
+};
+
+const deleteCompleted = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    await Order.deleteOne({ _id: id, status: 'completed' });
+    res.redirect('/kitchen/dashboard');
+  } catch (err) {
+    next(err);
+  }
+};
+
+module.exports = {dashboard, updateStatus, deleteCompleted};

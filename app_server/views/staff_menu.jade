@@ -1,0 +1,71 @@
+extends layout
+
+block content
+  h1= title
+  .row
+    .col-lg-5
+      .card.mb-4
+        .card-body
+          h5.card-title Add New Item
+          form(method='post', action='/staff/menu')
+            .mb-2
+              label.form-label(for='name') Name
+              input#name.form-control(type='text', name='name', required)
+            .mb-2
+              label.form-label(for='description') Description
+              textarea#description.form-control(name='description', rows='2')
+            .mb-2
+              label.form-label(for='priceCents') Price (cents)
+              input#priceCents.form-control(type='number', name='priceCents', min='0', required)
+            .mb-2
+              label.form-label(for='category') Category
+              input#category.form-control(type='text', name='category', placeholder='Eg. Beverages')
+            .mb-2
+              label.form-label(for='imageUrl') Image URL
+              input#imageUrl.form-control(type='url', name='imageUrl')
+            button.btn.btn-success(type='submit') Add Item
+
+    .col-lg-7
+      .card
+        .card-body
+          h5.card-title Existing Items
+          if items && items.length
+            table.table.table-sm.align-middle
+              thead
+                tr
+                  th Name
+                  th Category
+                  th Price
+                  th Available
+                  th Actions
+              tbody
+                each it in items
+                  tr
+                    td
+                      form(method='post', action=`/staff/menu/${it._id}/update`)
+                        .row.g-1
+                          .col-6
+                            input.form-control(type='text', name='name', value=it.name)
+                          .col-6
+                            input.form-control(type='text', name='category', value=it.category)
+                          .col-12
+                            input.form-control(type='text', name='description', value=it.description)
+                          .col-6
+                            input.form-control(type='number', name='priceCents', min='0', value=it.priceCents)
+                          .col-6
+                            input.form-control(type='url', name='imageUrl', value=it.imageUrl)
+                          .col-12.mt-1
+                            button.btn.btn-primary.btn-sm(type='submit') Save
+                    td= it.category
+                    td $#{(it.priceCents/100).toFixed(2)}
+                    td
+                      form(method='post', action=`/staff/menu/${it._id}/toggle`)
+                        button.btn.btn-outline-secondary.btn-sm(type='submit')= it.isAvailable ? 'Yes' : 'No'
+                    td
+                      .d-flex.gap-2
+                        form(method='post', action=`/staff/menu/${it._id}/delete`)
+                          button.btn.btn-danger.btn-sm(type='submit', onclick='return confirm("Delete this item?")') Delete
+          else
+            p.text-muted No items yet.
+
+
