@@ -1,52 +1,49 @@
 const mongoose = require('mongoose');
-// Load environment variables from .env if present
 try { require('dotenv').config(); } catch (_) {}
 
+// Use Render / Atlas URI or fallback to local
 const dbURI = process.env.MONGODB_URI || 'mongodb://localhost/SmartDine';
 
-mongoose.connect(dbURI, {
-  useNewUrlParser: true,
-  useUnifiedTopology: true
-});
-
-mongoose.connection.on('connected', () => {
-  console.log(`Mongoose connected to ${dbURI}`);
-});
-
-mongoose.connection.on('error', err => {
-  console.log('Mongoose connection error:', err);
-});
+// Connect (no deprecated options in Mongoose 6+)
+mongoose.connect(dbURI)
+  .then(() => console.log(`Mongoose connected to ${dbURI}`))
+  .catch(err => console.log("Mongoose connection error:", err));
 
 mongoose.connection.on('disconnected', () => {
   console.log('Mongoose disconnected');
 });
 
-const gracefulShutdown = (msg, callback) => {
-  mongoose.connection.close(() => {
-  console.log(`Mongoose disconnected through ${msg}`);
-    callback();
-  });
+// ---------------------------
+// FIXED GRACEFUL SHUTDOWN
+// ---------------------------
+const gracefulShutdown = async (msg) => {
+  try {
+    await mongoose.connection.close();
+    console.log(`Mongoose disconnected through ${msg}`);
+  } catch (err) {
+    console.log("Error during mongoose shutdown:", err);
+  }
 };
 
 // Nodemon restart
 process.once('SIGUSR2', () => {
-  gracefulShutdown('nodemon restart', () => {
-  process.kill(process.pid, 'SIGUSR2');
+  gracefulShutdown('nodemon restart').then(() => {
+    process.kill(process.pid, 'SIGUSR2');
   });
 });
 
-// App termination
+// App termination (Ctrl+C)
 process.on('SIGINT', () => {
-  gracefulShutdown('app termination', () => {
-  process.exit(0);
+  gracefulShutdown('app termination').then(() => {
+    process.exit(0);
   });
 });
 
-// Heroku app termination
+// Render / Heroku termination
 process.on('SIGTERM', () => {
-  gracefulShutdown('Heroku app shutdown', () => {
-  process.exit(0);
+  gracefulShutdown('platform shutdown').then(() => {
+    process.exit(0);
   });
 });
 
-module.exports = mongoose.connection; // optional export
+module.exports = mongoose.connection;
